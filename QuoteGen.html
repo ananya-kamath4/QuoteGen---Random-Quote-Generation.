@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Random Quote Generator</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Roboto:wght@300;400;700&family=Source+Serif+Pro&display=swap" rel="stylesheet">
+  <style id="app-style">
+    body {
+      transition: all 0.3s ease;
+    }
+    
+    /* Theme Styles */
+    .theme-minimalist {
+      font-family: 'Roboto', sans-serif;
+      background-color: #ffffff;
+      color: #333333;
+    }
+    
+    .theme-minimalist .quote-container {
+      background-color: #f8f8f8;
+      border: 1px solid #eaeaea;
+    }
+    
+    .theme-minimalist button {
+      background-color: #e0e0e0;
+      color: #333333;
+      border: 1px solid #cccccc;
+    }
+    
+    .theme-minimalist button:hover {
+      background-color: #d0d0d0;
+    }
+    
+    .theme-vibrant {
+      font-family: 'Roboto', sans-serif;
+      background-color: #6a11cb;
+      background-image: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+      color: white;
+    }
+    
+    .theme-vibrant .quote-container {
+      background-color: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+    
+    .theme-vibrant button {
+      background-color: #ff7b25;
+      color: white;
+      border: none;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .theme-vibrant button:hover {
+      background-color: #ff6200;
+      transform: translateY(-2px);
+    }
+    
+    .theme-dark {
+      font-family: 'Roboto', sans-serif;
+      background-color: #121212;
+      color: #e0e0e0;
+    }
+    
+    .theme-dark .quote-container {
+      background-color: #1e1e1e;
+      border: 1px solid #333333;
+    }
+    
+    .theme-dark button {
+      background-color: #333333;
+      color: #ffffff;
+      border: 1px solid #444444;
+    }
+    
+    .theme-dark button:hover {
+      background-color: #444444;
+    }
+    
+    .theme-newspaper {
+      font-family: 'Playfair Display', serif;
+      background-color: #f5f5dc;
+      color: #333333;
+    }
+    
+    .theme-newspaper .quote-container {
+      background-color: #ffffff;
+      border: 2px solid #000000;
+      box-shadow: 5px 5px 0 #000000;
+    }
+    
+    .theme-newspaper .quote-text {
+      font-family: 'Source Serif Pro', serif;
+    }
+    
+    .theme-newspaper button {
+      background-color: #000000;
+      color: #ffffff;
+      border: 2px solid #000000;
+    }
+    
+    .theme-newspaper button:hover {
+      background-color: #ffffff;
+      color: #000000;
+    }
+    
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 10px 20px;
+      background-color: #4CAF50;
+      color: white;
+      border-radius: 4px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 1000;
+    }
+    
+    .toast.show {
+      opacity: 1;
+    }
+    
+    /* Quote container animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .quote-container {
+      animation: fadeIn 0.5s ease;
+    }
+    
+    /* Loading animation */
+    .loading {
+      display: inline-block;
+      position: relative;
+      width: 80px;
+      height: 80px;
+      margin: 0 auto;
+    }
+    
+    .loading div {
+      display: inline-block;
+      position: absolute;
+      left: 8px;
+      width: 16px;
+      background: currentColor;
+      animation: loading 1.2s cubic-bezier(0, 0.5, 0.5, 1) infinite;
+    }
+    
+    .loading div:nth-child(1) {
+      left: 8px;
+      animation-delay: -0.24s;
+    }
+    
+    .loading div:nth-child(2) {
+      left: 32px;
+      animation-delay: -0.12s;
+    }
+    
+    .loading div:nth-child(3) {
+      left: 56px;
+      animation-delay: 0;
+    }
+    
+    @keyframes loading {
+      0% {
+        top: 8px;
+        height: 64px;
+      }
+      50%, 100% {
+        top: 24px;
+        height: 32px;
+      }
+    }
+  </style>
+</head>
+<body class="theme-minimalist min-h-screen flex flex-col transition-all duration-300">
+  <div class="container mx-auto px-4 py-6 flex-grow flex flex-col">
+    <!-- Header Section -->
+    <header class="mb-8">
+      <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+        <h1 class="text-3xl md:text-4xl font-bold mb-4 md:mb-0">QuoteGen</h1>
+        
+        <div class="w-full md:w-auto">
+          <label for="theme-selector" class="block text-sm font-medium mb-2">Select Theme</label>
+          <select id="theme-selector" class="w-full md:w-48 p-2 border rounded-md">
+            <option value="minimalist">Minimalist</option>
+            <option value="vibrant">Vibrant</option>
+            <option value="dark">Dark Mode</option>
+            <option value="newspaper">Classic Newspaper</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="mb-8">
+        <label for="category-selector" class="block text-sm font-medium mb-2">Select Category</label>
+        <select id="category-selector" class="w-full md:w-64 p-2 border rounded-md">
+          <option value="inspiration">Inspiration</option>
+          <option value="love">Love</option>
+          <option value="humor">Humor</option>
+          <option value="wisdom">Wisdom</option>
+          <option value="success">Success</option>
+          <option value="life">Life</option>
+        </select>
+      </div>
+    </header>
+    
+    <!-- Quote Display Section -->
+    <div class="flex-grow flex flex-col items-center justify-center">
+      <div id="quote-container" class="quote-container w-full max-w-2xl p-8 md:p-12 rounded-lg shadow-lg mb-8">
+        <div id="loading" class="loading hidden">
+          <div></div>
+          <div></div>
+          <div></div>
+        </div>
+        
+        <div id="quote-content">
+          <blockquote class="mb-6">
+            <p id="quote-text" class="quote-text text-xl md:text-2xl mb-4 italic">Click the button below to generate a random quote.</p>
+            <footer id="quote-author" class="text-right text-lg">— </footer>
+          </blockquote>
+        </div>
+      </div>
+      
+      <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 mb-8 w-full max-w-2xl">
+        <button id="copy-quote" class="flex-1 px-6 py-3 rounded-lg transition-all duration-200 flex items-center justify-center">
+          <i class="fas fa-copy mr-2"></i> Copy Quote
+        </button>
+        <button id="share-quote" class="flex-1 px-6 py-3 rounded-lg transition-all duration-200 flex items-center justify-center">
+          <i class="fas fa-share-alt mr-2"></i> Share
+        </button>
+      </div>
+      
+      <button id="generate-quote" class="px-8 py-4 text-lg rounded-lg transition-all duration-200 w-full max-w-2xl">
+        <i class="fas fa-random mr-2"></i> Generate New Quote
+      </button>
+    </div>
+  </div>
+  
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">Quote copied to clipboard!</div>
+  
+  <script id="app-script">
+    // Fake quote data for the prototype
+    const fakeQuotes = {
+      inspiration: [
+        { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+        { text: "Believe you can and you're halfway there.", author: "Theodore Roosevelt" },
+        { text: "It does not matter how slowly you go as long as you do not stop.", author: "Confucius" },
+        { text: "If I cannot do great things, I can do small things in a great way." ,author:"Martin Luther King, Jr"},
+        { text : "It is often the small steps, not the giant leaps, that bring about the most lasting change.", author : "Queen Elizabeth II"},
+        { text : "Never allow a person to tell you no who doesn’t have the power to say yes.", author : "Eleanor Roosevelt"} ,
+        { text : "Shoot for the moon. Even if you miss, you'll land among the stars.", author : "Norman Vincent Peale, American clergyman"} ,
+        { text : "We will fail when we fail to try.", author : "Rosa Parks"} ,
+        { text : "A person who never made a mistake never tried anything new.", author : "Albert Einstein"} ,
+        { text : "Happiness is not by chance, but by choice.", author : "Jim Rohn"} ,
+        { text : "The miracle is not that we do this work, but that we are happy to do it.", author : "Mother Theresa"} 
+      ],
+      love: [
+        { text: "The best thing to hold onto in life is each other.", author: "Audrey Hepburn" },
+        { text: "Love is composed of a single soul inhabiting two bodies.", author: "Aristotle" },
+        { text: "Where there is love there is life.", author: "Mahatma Gandhi" },
+        { text: "I need you like a heart needs a beat.", author:" One Republic"},
+        { text: "Love is like the wind, you can’t see it but you can feel it.", author:""},
+        { text: "You know you’re in love when you can’t fall asleep because reality is finally better than your dreams.", author:"Dr. Seuss"},
+        { text: "Love is a lot like a backache, it doesn’t show up on X-rays, but you know it’s there.", author:"George Burns"},
+        { text: "There is no remedy for love but to love more.", author:"Henry David Thoreau"},
+        { text: "Love isn’t something you find. Love is something that finds you.", author:"Loretta Young"},
+        { text: "Love doesn’t grow at a steady rate, but advances in surges, bolts, and wild leaps.", author:"Ian McEwan"}
+      ],
+      humor: [
+        { text: "The best way to teach your kids about taxes is by eating 30% of their ice cream.", author: "Bill Murray" },
+        { text: "I'm not superstitious, but I am a little stitious.", author: "Michael Scott" },
+        { text: "I walk around like everything's fine, but deep down, inside my shoe, my sock is sliding off.", author: "Anonymous" },
+        { text: "Two things are infinite: the universe and human stupidity; and I'm not sure about the universe.",author:"Albert Einstein"},
+        { text: "Outside of a dog, a book is man's best friend. Inside of a dog it's too dark to read.",author:"Groucho Marx"},
+        { text: "I find television very educating. Every time somebody turns on the set, I go into the other room and read a book.",author:"Groucho Marx"},
+        { text: "Go to heaven for the climate and hell for the company.",author:"Benjamin Franklin Wade"},
+        { text: "Have you ever noticed how ‘What the hell’ is always the right decision to make?",author:"Terry Johnson, Insignificance"},
+        { text: "You only live once, but if you do it right, once is enough.",author:"Mae West"},
+        { text: "Insanity is doing the same thing, over and over again, but expecting different results.",author:"Anonymous"},
+        { text: "The person, be it gentleman or lady, who has not pleasure in a good novel, must be intolerably stupid.",author:"Jane Austen, Northanger Abbey"},
+        { text: "Anyone who thinks sitting in church can make you a Christian must also think that sitting in a garage can make you a car.",author:"Garrison Keillor"}
+      ],
+      wisdom: [
+        { text: "The only true wisdom is in knowing you know nothing.", author: "Socrates" },
+        { text: "The journey of a thousand miles begins with one step.", author: "Lao Tzu" },
+        { text: "By three methods we may learn wisdom: First, by reflection, which is noblest; Second, by imitation, which is easiest; and third by experience, which is the bitterest.", author: "Confucius" },
+        { text: "The fool doth think he is wise, but the wise man knows himself to be a fool.", author:"William Shakespeare, As You Like It"},
+        { text: "It is better to remain silent at the risk of being thought a fool, than to talk and remove all doubt of it.", author:"Maurice Switzer, Mrs. Goose, Her Book"},
+        { text: "Whenever you find yourself on the side of the majority, it is time to reform (or pause and reflect).", author:"Mark Twain"},
+        { text: "When someone loves you, the way they talk about you is different. You feel safe and comfortable.", author:"Jess C. Scott, The Intern"},
+        { text: "Knowing yourself is the beginning of all wisdom.", author:" Aristotle"},
+        { text: "The only true wisdom is in knowing you know nothing.", author:"Socrates"},
+        { text: "The saddest aspect of life right now is that science gathers knowledge faster than society gathers wisdom.", author:"Isaac Asimov"}
+      ],
+      success: [
+        { text: "Success is not final, failure is not fatal: it is the courage to continue that counts.", author: "Winston Churchill" },
+        { text: "Try not to become a person of success, but rather try to become a person of value.", author: "Albert Einstein" },
+        { text: "The secret of success is to do the common thing uncommonly well.", author: "John D. Rockefeller Jr." },
+        { text: "Try not to become a man of success. Rather become a man of value.", author:" Albert Einstein"},
+        { text: "Success is not how high you have climbed, but how you make a positive difference to the world.", author:"Roy T. Bennett"},
+        { text: "Success is getting what you want, happiness is wanting what you get", author:"W.P. Kinsella"},
+        { text: "Cry. Forgive. Learn. Move on. Let your tears water the seeds of your future happiness.", author:"Steve Maraboli"},
+        { text: "I'm a success today because I had a friend who believed in me and I didn't have the heart to let him down.", author:"Abraham Lincoln"},
+        { text: "Let the improvement of yourself keep you so busy that you have no time to criticize others.", author:"Roy T. Bennett"},
+        { text: "All you need in this life is ignorance and confidence; then success is sure. ", author:"Mark Twain"}
+      ],
+      life: [
+        { text: "Life is what happens when you're busy making other plans.", author: "John Lennon" },
+        { text: "The purpose of our lives is to be happy.", author: "Dalai Lama" },
+        { text: "Life is really simple, but we insist on making it complicated.", author: "Confucius" },
+        { text: "", author:""},
+        { text: "", author:""},
+        { text: "", author:""},
+        { text: "", author:""},
+        { text: "", author:""},
+        { text: "", author:""},
+        { text: "", author:""}
+      ]
+    };
+    
+    // Elements
+    const themeSelector = document.getElementById('theme-selector');
+    const categorySelector = document.getElementById('category-selector');
+    const generateButton = document.getElementById('generate-quote');
+    const quoteText = document.getElementById('quote-text');
+    const quoteAuthor = document.getElementById('quote-author');
+    const copyButton = document.getElementById('copy-quote');
+    const shareButton = document.getElementById('share-quote');
+    const toast = document.getElementById('toast');
+    const loadingElement = document.getElementById('loading');
+    const quoteContent = document.getElementById('quote-content');
+    
+    // Load saved preferences from localStorage
+    function loadPreferences() {
+      const savedTheme = localStorage.getItem('quoteGenTheme');
+      const savedCategory = localStorage.getItem('quoteGenCategory');
+      
+      if (savedTheme) {
+        themeSelector.value = savedTheme;
+        applyTheme(savedTheme);
+      }
+      
+      if (savedCategory) {
+        categorySelector.value = savedCategory;
+      }
+    }
+    
+    // Apply theme
+    function applyTheme(theme) {
+      const body = document.body;
+      body.className = '';
+      
+      switch (theme) {
+        case 'minimalist':
+          body.classList.add('theme-minimalist');
+          break;
+        case 'vibrant':
+          body.classList.add('theme-vibrant');
+          break;
+        case 'dark':
+          body.classList.add('theme-dark');
+          break;
+        case 'newspaper':
+          body.classList.add('theme-newspaper');
+          break;
+        default:
+          body.classList.add('theme-minimalist');
+      }
+      
+      localStorage.setItem('quoteGenTheme', theme);
+    }
+    
+    // Generate a random quote
+    function generateQuote() {
+      const category = categorySelector.value;
+      localStorage.setItem('quoteGenCategory', category);
+      
+      // Show loading
+      quoteContent.style.display = 'none';
+      loadingElement.style.display = 'inline-block';
+      
+      // Simulate API call
+      setTimeout(() => {
+        // Hide loading
+        loadingElement.style.display = 'none';
+        quoteContent.style.display = 'block';
+        
+        // Get a random quote from our fake data
+        const quotes = fakeQuotes[category];
+        const randomIndex = Math.floor(Math.random() * quotes.length);
+        const quote = quotes[randomIndex];
+        
+        // Update quote text
+        quoteText.textContent = quote.text;
+        quoteAuthor.textContent = `— ${quote.author}`;
+        
+        // Add animation by resetting it
+        const quoteContainer = document.getElementById('quote-container');
+        quoteContainer.style.animation = 'none';
+        void quoteContainer.offsetWidth; // Trigger reflow
+        quoteContainer.style.animation = 'fadeIn 0.5s ease';
+      }, 1000);
+    }
+    
+    // Copy quote to clipboard
+    function copyQuote() {
+      const textToCopy = `"${quoteText.textContent}" ${quoteAuthor.textContent}`;
+      
+      navigator.clipboard.writeText(textToCopy)
+        .then(() => {
+          showToast('Quote copied to clipboard!');
+        })
+        .catch(err => {
+          showToast('Failed to copy quote.');
+          console.error('Could not copy text: ', err);
+        });
+    }
+    
+    // Share quote
+    function shareQuote() {
+      const quote = `"${quoteText.textContent}" ${quoteAuthor.textContent}`;
+      
+      if (navigator.share) {
+        navigator.share({
+          title: 'Check out this quote!',
+          text: quote
+        })
+        .catch(err => console.error('Error sharing:', err));
+      } else {
+        showToast('Share functionality not available on this browser');
+      }
+    }
+    
+    // Show toast notification
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+    
+    // Event listeners
+    themeSelector.addEventListener('change', (e) => applyTheme(e.target.value));
+    generateButton.addEventListener('click', generateQuote);
+    copyButton.addEventListener('click', copyQuote);
+    shareButton.addEventListener('click', shareQuote);
+    
+    // Initialize
+    loadPreferences();
+    generateQuote();
+  </script>
+</body>
+</html>
